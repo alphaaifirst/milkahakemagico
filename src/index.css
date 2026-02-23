@@ -1,0 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Inter:wght@300..800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka", cursive;
+  
+  --color-magic-blue: #0D0A6B;
+  --color-magic-purple: #1A0F8F;
+  --color-magic-pink: #FF3DAA;
+  --color-magic-yellow: #FFD600;
+  --color-magic-cyan: #00D4FF;
+}
+
+@layer base {
+  body {
+    @apply bg-magic-blue text-white antialiased selection:bg-magic-pink selection:text-white;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10;
+  }
+  .text-glow {
+    text-shadow: 0 0 20px rgba(255, 214, 0, 0.4);
+  }
+}
