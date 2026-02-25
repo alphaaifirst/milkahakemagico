@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milk Shake Mágico – Aqui o Sabor é Surreal 🌟</title>
+<link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul:      #0D0A6B;
+    --roxo:      #1A0F8F;
+    --roxo-mid:  #2A1AAF;
+    --amarelo:   #FFD600;
+    --rosa:      #FF3DAA;
+    --ciano:     #00D4FF;
+    --branco:    #FFFFFF;
+    --estrelinha:#FFF176;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--azul);
+    color: var(--branco);
+    overflow-x: hidden;
+  }
+
+  /* ──────── ESTRELAS ANIMADAS NO FUNDO ──────── */
+  body::before {
+    content:'';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 15%, rgba(255,214,0,.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,.6) 0%, transparent 100%),
+      radial-gradient(2px 2px at 50% 8%, rgba(0,212,255,.7) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 70% 30%, rgba(255,61,170,.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 55%, rgba(255,255,255,.5) 0%, transparent 100%),
+      radial-gradient(2px 2px at 15% 70%, rgba(255,214,0,.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 80%, rgba(0,212,255,.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 60% 90%, rgba(255,61,170,.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 20%, rgba(255,241,118,.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 60%, rgba(255,255,255,.4) 0%, transparent 100%),
+      radial-gradient(2px 2px at 78% 75%, rgba(255,214,0,.5) 0%, transparent 100%);
+    background-size: 400px 400px;
+    animation: twinkle 6s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes twinkle {
+    0%   { opacity: .4; transform: scale(1); }
+    100% { opacity: 1;  transform: scale(1.02); }
+  }
+
+  /* ──────── NAVBAR ──────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 28px;
+    background: rgba(13,10,107,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 2px solid rgba(255,214,0,.3);
+  }
+
+  .nav-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    color: var(--amarelo);
+    text-shadow: 0 0 12px rgba(255,214,0,.7);
+    letter-spacing: .5px;
+  }
+
+  .nav-btn {
+    background: linear-gradient(135deg, var(--rosa), #C2185B);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: .95rem;
+    letter-spacing: .5px;
+    padding: 9px 22px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(255,61,170,.5);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .nav-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 8px 28px rgba(255,61,170,.7);
+  }
+
+  /* ──────── HERO ──────── */
+  #hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 110px 24px 60px;
+    overflow: hidden;
+  }
+
+  /* Gradiente de fundo radial */
+  #hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(42,26,175,.6) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(255,61,170,.15) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 10% 60%, rgba(0,212,255,.12) 0%, transparent 60%);
+    z-index: 0;
+  }
+
+  #hero > * { position: relative; z-index: 1; }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,214,0,.15);
+    border: 1.5px solid rgba(255,214,0,.5);
+    color: var(--amarelo);
+    font-family: 'Fredoka One', cursive;
+    font-size: .9rem;
+    letter-spacing: 1.5px;
+    padding: 6px 20px;
+    border-radius: 50px;
+    margin-bottom: 24px;
+    animation: fadeDown .8s ease both;
+    text-transform: uppercase;
+  }
+
+  .hero-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.8rem, 10vw, 6.5rem);
+    line-height: 1;
+    color: var(--branco);
+    text-shadow: 0 0 40px rgba(255,214,0,.4), 4px 4px 0 rgba(0,0,0,.3);
+    animation: fadeDown .9s .1s ease both;
+    margin-bottom: 6px;
+  }
+
+  .hero-title span { color: var(--amarelo); }
+
+  .hero-subtitle {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(1.4rem, 5vw, 2.4rem);
+    color: var(--ciano);
+    text-shadow: 0 0 20px rgba(0,212,255,.6);
+    animation: fadeDown 1s .2s ease both;
+    margin-bottom: 28px;
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,.8);
+    max-width: 480px;
+    line-height: 1.6;
+    animation: fadeDown 1s .3s ease both;
+    margin-bottom: 36px;
+  }
+
+  .hero-cta-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    animation: fadeDown 1s .4s ease both;
+    margin-bottom: 48px;
+  }
+
+  .btn-pedir {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--rosa) 0%, #8B00FF 100%);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.15rem;
+    padding: 15px 36px;
+    border-radius: 60px;
+    text-decoration: none;
+    box-shadow: 0 6px 30px rgba(255,61,170,.55), inset 0 1px 0 rgba(255,255,255,.2);
+    transition: transform .2s, box-shadow .2s;
+    letter-spacing: .5px;
+  }
+  .btn-pedir:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 12px 40px rgba(255,61,170,.75);
+  }
+
+  .btn-secundario {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--amarelo);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: 60px;
+    text-decoration: none;
+    border: 2px solid rgba(255,214,0,.5);
+    transition: all .2s;
+  }
+  .btn-secundario:hover {
+    background: rgba(255,214,0,.1);
+    border-color: var(--amarelo);
+    box-shadow: 0 0 20px rgba(255,214,0,.3);
+  }
+
+  /* Flutuador de confiança */
+  .hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    justify-content: center;
+    animation: fadeDown 1s .5s ease both;
+  }
+
+  .trust-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-size: .88rem;
+    font-weight: 700;
+  }
+  .trust-chip .ic { font-size: 1.1rem; }
+
+  /* ──────── ONDAS DIVISÓRIAS ──────── */
+  .wave-divider {
+    position: relative;
+    overflow: hidden;
+    line-height: 0;
+  }
+  .wave-divider svg { display: block; width: 100%; }
+
+  /* ──────── SEÇÃO: PRODUTOS ──────── */
+  #produtos {
+    position: relative;
+    background: linear-gradient(180deg, #0D0A6B 0%, #130C82 100%);
+    padding: 80px 24px;
+    z-index: 1;
+  }
+
+  .section-label {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: .9rem;
+    letter-spacing: 2px;
+    color: var(--rosa);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    color: var(--branco);
+    margin-bottom: 8px;
+  }
+
+  .section-title span { color: var(--amarelo); }
+
+  .section-sub {
+    text-align: center;
+    color: rgba(255,255,255,.6);
+    font-size: 1rem;
+    margin-bottom: 52px;
+  }
+
+  .produtos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .produto-card {
+    background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform .3s, box-shadow .3s;
+    cursor: pointer;
+  }
+
+  .produto-card::before {
+    content: '';
+    position: absolute;
+    top: -60%;
+    left: -60%;
+    width: 220%;
+    height: 220%;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity .4s;
+  }
+
+  .produto-card:hover { transform: translateY(-8px) scale(1.02); }
+  .produto-card:hover::before { opacity: .12; }
+  .produto-card:hover { box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+
+  .produto-card.rosa  { --glow: #FF3DAA; }
+  .produto-card.ciano { --glow: #00D4FF; }
+  .produto-card.gold  { --glow: #FFD600; }
+  .produto-card.verde { --glow: #00E676; }
+
+  .produto-tag {
+    display: inline-block;
+    font-family: 'Fredoka One', cursive;
+    font-size: .78rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 50px;
+    margin-bottom: 16px;
+  }
+  .produto-tag.rosa  { background: rgba(255,61,170,.2); color: #FF80CC; border: 1px solid rgba(255,61,170,.4); }
+  .produto-tag.ciano { background: rgba(0,212,255,.2); color: #00D4FF; border: 1px solid rgba(0,212,255,.4); }
+  .produto-tag.gold  { background: rgba(255,214,0,.2); color: #FFD600; border: 1px solid rgba(255,214,0,.4); }
+  .produto-tag.verde { background: rgba(0,230,118,.2); color: #69F0AE; border: 1px solid rgba(0,230,118,.4); }
+
+  .produto-emoji { font-size: 3.5rem; margin-bottom: 16px; display: block; }
+
+  .produto-nome {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.35rem;
+    color: var(--branco);
+    margin-bottom: 8px;
+  }
+
+  .produto-desc {
+    font-size: .9rem;
+    color: rgba(255,255,255,.6);
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .produto-tamanhos {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tamanho-pill {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.2);
+    color: rgba(255,255,255,.8);
+    font-size: .78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 50px;
+  }
+
+  /* ──────── SEÇÃO: COMO PEDIR ──────── */
+  #como-pedir {
+    background: linear-gradient(180deg, #130C82 0%, #1A0F8F 100%);
+    padding: 80px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 32px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .step {
+    text-align: center;
+    position: relative;
+  }
+
+  .step-number {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    margin: 0 auto 16px;
+    position: relative;
+  }
+
+  .step-number.s1 { background: linear-gradient(135deg, var(--rosa), #8B00FF); box-shadow: 0 4px 20px rgba(255,61,170,.5); }
+  .step-number.s2 { background: linear-gradient(135deg, var(--ciano), #0080FF); box-shadow: 0 4px 20px rgba(0,212,255,.5); }
+  .step-number.s3 { background: linear-gradient(135deg, var(--amarelo), #FF8C00); box-shadow: 0 4px 20px rgba(255,214,0,.5); }
+
+  .step-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    color: var(--branco);
+    margin-bottom: 8px;
+  }
+
+  .step-desc {
+    font-size: .9rem;
+    color: rgba(255,255,255,.6);
+    line-height: 1.5;
+  }
+
+  /* Linha conectora entre steps */
+  .steps-connector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,.2);
+    font-size: 1.5rem;
+    padding-top: 20px;
+  }
+
+  /* ──────── SEÇÃO: CTA CENTRAL ──────── */
+  #cta-central {
+    background: linear-gradient(135deg, #FF3DAA 0%, #8B00FF 50%, #0D0A6B 100%);
+    padding: 80px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  #cta-central::before {
+    content: '✨ 🌟 ⭐ 🌟 ✨ 🌟 ⭐ 🌟 ✨ 🌟 ⭐ 🌟 ✨';
+    position: absolute;
+    top: 16px;
+    left: 0;
+    width: 200%;
+    font-size: 1.2rem;
+    letter-spacing: 20px;
+    opacity: .25;
+    animation: marquee 12s linear infinite;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  .cta-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    color: #fff;
+    text-shadow: 2px 2px 0 rgba(0,0,0,.2);
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .cta-sub {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,.85);
+    margin-bottom: 32px;
+    position: relative;
+  }
+
+  .btn-pedir-grande {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--amarelo);
+    color: var(--azul);
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    padding: 18px 44px;
+    border-radius: 70px;
+    text-decoration: none;
+    box-shadow: 0 8px 30px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.3);
+    transition: transform .2s, box-shadow .2s;
+    position: relative;
+  }
+  .btn-pedir-grande:hover {
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 16px 40px rgba(0,0,0,.4);
+  }
+
+  /* ──────── SEÇÃO: INFORMAÇÕES ──────── */
+  #info {
+    background: linear-gradient(180deg, #0D0A6B 0%, #08064A 100%);
+    padding: 80px 24px;
+    z-index: 1;
+    position: relative;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .info-card {
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: center;
+  }
+
+  .info-icon { font-size: 2.2rem; margin-bottom: 12px; }
+
+  .info-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--amarelo);
+    margin-bottom: 8px;
+  }
+
+  .info-text {
+    font-size: .95rem;
+    color: rgba(255,255,255,.7);
+    line-height: 1.5;
+  }
+
+  .info-text strong {
+    color: var(--branco);
+  }
+
+  /* ──────── FOOTER ──────── */
+  footer {
+    background: #05041F;
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding: 40px 24px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .footer-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    color: var(--amarelo);
+    text-shadow: 0 0 20px rgba(255,214,0,.5);
+    margin-bottom: 8px;
+  }
+
+  .footer-tagline {
+    color: rgba(255,255,255,.5);
+    font-size: .9rem;
+    margin-bottom: 20px;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .footer-link {
+    color: rgba(255,255,255,.5);
+    text-decoration: none;
+    font-size: .88rem;
+    transition: color .2s;
+  }
+  .footer-link:hover { color: var(--amarelo); }
+
+  .footer-copy {
+    font-size: .8rem;
+    color: rgba(255,255,255,.25);
+  }
+
+  /* ──────── FLUTUANTE PEDIR ──────── */
+  .fab-pedir {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--rosa), #8B00FF);
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 14px 24px;
+    border-radius: 60px;
+    text-decoration: none;
+    box-shadow: 0 6px 28px rgba(255,61,170,.6);
+    animation: pulse 2.5s ease-in-out infinite;
+    transition: transform .2s;
+  }
+  .fab-pedir:hover {
+    transform: scale(1.08);
+    animation: none;
+    box-shadow: 0 10px 36px rgba(255,61,170,.8);
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 6px 28px rgba(255,61,170,.6); }
+    50%       { box-shadow: 0 6px 40px rgba(255,61,170,.9), 0 0 0 8px rgba(255,61,170,.15); }
+  }
+
+  /* ──────── ANIMAÇÕES GERAIS ──────── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ──────── RESPONSIVO ──────── */
+  @media (max-width: 600px) {
+    nav { padding: 10px 16px; }
+    .btn-pedir { font-size: 1rem; padding: 13px 26px; }
+    .fab-pedir { bottom: 16px; right: 16px; font-size: .9rem; padding: 12px 20px; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <div class="nav-logo">🥤 Milk Shake Mágico</div>
+  <a class="nav-btn" href="https://delivery.yooga.app/milk-shake-magico/tabs/home" target="_blank">Pedir Agora 🚀</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-badge">✨ Delivery Todos os Dias ✨</div>
+
+  <h1 class="hero-title">
+    Milk Shake<br><span>Mágico</span>
+  </h1>
+  <p class="hero-subtitle">Aqui o sabor é surreal 🌟</p>
+  <p class="hero-desc">Milkshakes cremosos, pipocas mágicas e muito mais. Feito com amor e magia, direto na sua porta em Capanema-PA.</p>
+
+  <div class="hero-cta-group">
+    <a class="btn-pedir" href="https://delivery.yooga.app/milk-shake-magico/tabs/home" target="_blank">
+      🛒 Pedir Agora
+    </a>
+    <a class="btn-secundario" href="#produtos">
+      🍦 Ver Cardápio
+    </a>
+  </div>
+
+  <div class="hero-trust">
+    <div class="trust-chip"><span class="ic">🚚</span> Delivery Rápido</div>
+    <div class="trust-chip"><span class="ic">⏰</span> 16h às 23h</div>
+    <div class="trust-chip"><span class="ic">📍</span> Capanema-PA</div>
+    <div class="trust-chip"><span class="ic">⭐</span> +2.900 seguidores</div>
+  </div>
+</section>
+
+<!-- ── DIVISÓRIA ── -->
+<div class="wave-divider">
+  <svg viewBox="0 0 1440 60" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+    <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#130C82"/>
+  </svg>
+</div>
+
+<!-- ── PRODUTOS ── -->
+<section id="produtos">
+  <p class="section-label reveal">🍦 O que temos pra você</p>
+  <h2 class="section-title reveal">Nosso <span>Cardápio Mágico</span></h2>
+  <p class="section-sub reveal">Tudo feito na hora, com muito amor e magia ✨</p>
+
+  <div class="produtos-grid">
+
+    <div class="produto-card rosa reveal">
+      <span class="produto-tag rosa">Carro-Chefe</span>
+      <span class="produto-emoji">🥤</span>
+      <h3 class="produto-nome">Milk Shake Mágico</h3>
+      <p class="produto-desc">O clássico cremoso e irresistível. Inúmeros sabores que vão te fazer viajar num mundo mágico a cada gole.</p>
+      <div class="produto-tamanhos">
+        <span class="tamanho-pill">250ml</span>
+        <span class="tamanho-pill">500ml</span>
+        <span class="tamanho-pill">1L</span>
+      </div>
+    </div>
+
+    <div class="produto-card gold reveal">
+      <span class="produto-tag gold">Novidade</span>
+      <span class="produto-emoji">🍿</span>
+      <h3 class="produto-nome">Pipoca Mágica</h3>
+      <p class="produto-desc">Pipoca crocante banhada em chocolate. A combinação perfeita que você não vai querer parar de comer.</p>
+      <div class="produto-tamanhos">
+        <span class="tamanho-pill">250ml</span>
+        <span class="tamanho-pill">500ml</span>
+        <span class="tamanho-pill">1,5L</span>
+      </div>
+    </div>
+
+    <div class="produto-card ciano reveal">
+      <span class="produto-tag ciano">Especial</span>
+      <span class="produto-emoji">🍨</span>
+      <h3 class="produto-nome">Açaí Mágico</h3>
+      <p class="produto-desc">Açaí cremoso com toppings especiais e muito sabor. Do jeito que o Pará gosta, com um toque mágico.</p>
+      <div class="produto-tamanhos">
+        <span class="tamanho-pill">300ml</span>
+        <span class="tamanho-pill">500ml</span>
+        <span class="tamanho-pill">700ml</span>
+      </div>
+    </div>
+
+    <div class="produto-card verde reveal">
+      <span class="produto-tag verde">Combo</span>
+      <span class="produto-emoji">☕</span>
+      <h3 class="produto-nome">Café Especial</h3>
+      <p class="produto-desc">Para os amantes de café — bebidas quentes e geladas com aquele toque de magia que só nós temos.</p>
+      <div class="produto-tamanhos">
+        <span class="tamanho-pill">200ml</span>
+        <span class="tamanho-pill">350ml</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── COMO PEDIR ── -->
+<section id="como-pedir">
+  <p class="section-label reveal">📲 Simples assim</p>
+  <h2 class="section-title reveal">Como <span>Pedir?</span></h2>
+  <p class="section-sub reveal">Em 3 passos você já está recebendo sua magia em casa</p>
+
+  <div class="steps-grid">
+    <div class="step reveal">
+      <div class="step-number s1">1</div>
+      <h3 class="step-title">Acesse o Cardápio</h3>
+      <p class="step-desc">Clique em "Pedir Agora" e veja todos os nossos produtos com fotos e preços. É rapidinho!</p>
+    </div>
+
+    <div class="step reveal">
+      <div class="step-number s2">2</div>
+      <h3 class="step-title">Escolha e Personalize</h3>
+      <p class="step-desc">Selecione o tamanho e sabor que mais te agrada. Tem opção pra todos os gostos!</p>
+    </div>
+
+    <div class="step reveal">
+      <div class="step-number s3">3</div>
+      <h3 class="step-title">Receba em Casa 🚀</h3>
+      <p class="step-desc">Confirme seu endereço e pronto. Seu pedido sai quentinho e mágico direto pra você!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA CENTRAL ── -->
+<section id="cta-central">
+  <h2 class="cta-title reveal">Pronto pra sentir a magia? 🌟</h2>
+  <p class="cta-sub reveal">Delivery todos os dias das 16h às 23h em Capanema-PA</p>
+  <a class="btn-pedir-grande reveal" href="https://delivery.yooga.app/milk-shake-magico/tabs/home" target="_blank">
+    🛒 Fazer Meu Pedido Agora
+  </a>
+</section>
+
+<!-- ── INFORMAÇÕES ── -->
+<section id="info">
+  <p class="section-label reveal">📍 Onde estamos</p>
+  <h2 class="section-title reveal">Informações <span>Úteis</span></h2>
+  <p class="section-sub reveal">Tudo o que você precisa saber para pedir</p>
+
+  <div class="info-grid">
+    <div class="info-card reveal">
+      <div class="info-icon">⏰</div>
+      <h3 class="info-title">Horário de Funcionamento</h3>
+      <p class="info-text"><strong>Todos os dias</strong><br>das 16h às 23h<br>Delivery e retirada no local</p>
+    </div>
+    <div class="info-card reveal">
+      <div class="info-icon">📍</div>
+      <h3 class="info-title">Localização</h3>
+      <p class="info-text"><strong>Capanema - PA</strong><br>Rua 3 de Maio<br>Venha nos visitar!</p>
+    </div>
+    <div class="info-card reveal">
+      <div class="info-icon">📲</div>
+      <h3 class="info-title">Redes Sociais</h3>
+      <p class="info-text">Siga no Instagram<br><strong>@milkshakemagico</strong><br>e fique por dentro de tudo!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">🥤 Milk Shake Mágico</div>
+  <p class="footer-tagline">Feito com amor e magia · Capanema-PA</p>
+  <div class="footer-links">
+    <a class="footer-link" href="https://delivery.yooga.app/milk-shake-magico/tabs/home" target="_blank">🛒 Fazer Pedido</a>
+    <a class="footer-link" href="https://www.instagram.com/milkshakemagico" target="_blank">📸 Instagram</a>
+    <a class="footer-link" href="#hero">⬆ Voltar ao topo</a>
+  </div>
+  <p class="footer-copy">© 2025 Milk Shake Mágico. Todos os direitos reservados.</p>
+</footer>
+
+<!-- ── FAB FLUTUANTE ── -->
+<a class="fab-pedir" href="https://delivery.yooga.app/milk-shake-magico/tabs/home" target="_blank">
+  🛒 Pedir Agora
+</a>
+
+<!-- ── SCROLL REVEAL JS ── -->
+<script>
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        entry.target.style.transitionDelay = (i % 4) * 0.12 + 's';
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealEls.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

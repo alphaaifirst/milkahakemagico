@@ -1,0 +1,887 @@
+﻿🤖  💬  ☁️
+SHAKYLA — AGENTE DE IA
+Documentação Técnica Completa
+Google ADK · Gemini 2.5 Flash · Cloud Run · Cloud SQL
+WhatsApp · Instagram DM · Site · Modo Proprietário (Pedro)
+────────────────────────────────
+Milk Shake Mágico  ·  Capanema-PA  ·  2025
+ 
+ 
+________________
+
+
+📋  ÍNDICE
+ 
+#
+	SEÇÃO
+	PÁG.
+	1
+	Visão Geral e Arquitetura do Sistema
+	2
+	2
+	Stack Tecnológica — Ecossistema Google Cloud
+	3
+	3
+	Arquitetura Multi-Agente (Google ADK)
+	4
+	4
+	Módulo Cliente — Shakyla Atendente (WhatsApp + Instagram + Site)
+	5
+	5
+	Módulo Proprietário — Shakyla Gestora (Modo Pedro)
+	7
+	6
+	Canais: WhatsApp (Z-API) — Configuração e Fluxo
+	9
+	7
+	Canais: Instagram DM (Meta Graph API) — Configuração e Fluxo
+	10
+	8
+	Integração GlowPOS — Ferramentas do Agente ADK
+	11
+	9
+	Cloud SQL — Modelo de Dados
+	12
+	10
+	Cloud Run — Deploy e Infraestrutura
+	13
+	11
+	Cloud Scheduler — Briefings Automáticos do Pedro
+	14
+	12
+	Código Base — Estrutura do Projeto ADK (Python)
+	15
+	13
+	Segurança e Variáveis de Ambiente
+	16
+	14
+	Plano de Execução — Sprints
+	17
+	15
+	Custos Google Cloud Estimados
+	18
+	 
+________________
+
+
+🎯  1. VISÃO GERAL E ARQUITETURA DO SISTEMA
+A Shakyla deixa de ser um simples chatbot de respostas para se tornar um Agente de IA completo — capaz de raciocinar, tomar decisões, chamar ferramentas externas (GlowPOS, banco de dados) e agir de forma autônoma. Tudo isso com duas personalidades distintas:
+ 
+💜 SHAKYLA CLIENTE
+	⚡ SHAKYLA GESTORA (MODO PEDRO)
+	Para quem: 
+Clientes do Milk Shake Mágico
+Canais: 
+WhatsApp · Instagram DM · Site
+Funções: 
+Cardápio · Pedidos · Cadastro · Status · Reativação
+	Para quem: 
+Pedro (proprietário) — número autorizado
+Canais: 
+WhatsApp exclusivo do Pedro
+Funções: 
+Briefing matinal · Fechamento · Estoque · Faturamento · Alertas
+	 
+Diagrama de Arquitetura
+CANAIS DE ENTRADA
+WhatsApp (Z-API)  ·  Instagram DM (Meta Graph API)  ·  Site (Widget JS)
+	🔀 Webhook Router(Cloud Run)Identifica canal + usuário
+	→
+	🧠 ADK AgentGemini 2.5Flash
+	→
+	🛠️ Tools ADKGlowPOS APICloud SQL
+	→
+	📤RespostaCanal
+	INFRAESTRUTURA GOOGLE CLOUD
+Cloud Run  ·  Cloud SQL (PostgreSQL)  ·  Cloud Scheduler  ·  Secret Manager  ·  Vertex AI  ·  Cloud Logging
+	 
+________________
+
+
+☁️  2. STACK TECNOLÓGICA — ECOSSISTEMA GOOGLE CLOUD
+SERVIÇO GOOGLE
+	PRODUTO
+	PLANO/CUSTO
+	FUNÇÃO NO PROJETO
+	🧠 IA / LLM
+	Gemini 2.5 Flash
+	Pay-per-use ~$0.075/1M tok
+	Cérebro da Shakyla — raciocínio e respostas
+	🛠️ Framework
+	Google ADK (Python)
+	Open Source — gratuito
+	Orquestração de agentes e ferramentas
+	🚀 Hosting
+	Cloud Run
+	~$0–50/mês uso leve
+	Executa o servidor da Shakyla em container
+	🗄️ Banco
+	Cloud SQL (PostgreSQL 15)
+	~$15–40/mês (db-f1-micro)
+	Histórico de conversas, clientes, sessões
+	⏰ Agendador
+	Cloud Scheduler
+	$0.10/job/mês
+	Briefing matinal e fechamento do Pedro
+	🔐 Segredos
+	Secret Manager
+	$0.06/segredo/mês
+	Tokens de API, senhas, chaves seguras
+	📊 Logs
+	Cloud Logging + Monitoring
+	Gratuito (5GB/mês)
+	Rastrear conversas e erros em produção
+	📦 Container
+	Artifact Registry
+	$0.10/GB/mês
+	Armazena imagem Docker da Shakyla
+	🌐 DNS/SSL
+	Cloud Run (nativo)
+	Incluso
+	HTTPS automático para webhooks
+	 
+Serviços Externos (não Google)
+SERVIÇO
+	PRODUTO
+	CUSTO
+	FUNÇÃO
+	📱 WhatsApp
+	Z-API ou Evolution API
+	R$80–150/mês
+	Conectar número WhatsApp ao sistema
+	📸 Instagram
+	Meta Graph API (oficial)
+	Gratuito*
+	Receber e responder DMs do @milkshakemagico
+	🏪 PDV
+	GlowPOS Plus API
+	R$299/mês
+	Cardápio, pedidos, clientes, relatórios
+	 
+________________
+
+
+🧩  3. ARQUITETURA MULTI-AGENTE (GOOGLE ADK)
+O Google ADK permite criar hierarquias de agentes especializados. Para a Shakyla, usamos um agente raiz (Router) que identifica quem está falando e delega para o agente correto:
+ 
+AGENTE
+	MODELO
+	RESPONSABILIDADE
+	🔀 ShakylRouter(Agente Raiz)
+	gemini-2.5-flash
+	Recebe TODA mensagem. Verifica se número = Pedro → delega ao ShakylaOwner. Senão → delega à ShakylaCustomer.
+	💜 ShakylaCustomer(Sub-agente Cliente)
+	gemini-2.5-flash
+	Atende clientes: cardápio, pedidos, status, dúvidas, cadastro CRM. Personalidade encantada da Shakyla.
+	⚡ ShakylaOwner(Sub-agente Proprietário)
+	gemini-2.5-flash
+	Atende Pedro: relatórios, estoque, alertas, faturamento. Tom direto, executivo e objetivo.
+	⏰ ShakylaScheduler(Agente Autônomo)
+	gemini-2.5-flash
+	Agente disparado pelo Cloud Scheduler. Gera briefing matinal e relatório de fechamento sem precisar de mensagem do Pedro.
+	 
+  ▶ agent.py — Estrutura do Agente Raiz (ShakylRouter)
+from google.adk.agents import LlmAgent
+from google.adk.agents.sequential_agent import SequentialAgent
+ 
+# Sub-agentes especializados
+from agents.customer_agent import shakyla_customer
+from agents.owner_agent import shakyla_owner
+ 
+# Agente Raiz — Router
+root_agent = LlmAgent(
+    name='shakyla_router',
+    model='gemini-2.5-flash',
+    description='Roteador principal da Shakyla',
+    instruction='''
+        Você é o roteador da Shakyla. Sua ÚNICA função é:
+        1. Verificar se o sender_phone está na lista OWNER_PHONES
+        2. Se SIM → transfira para shakyla_owner
+        3. Se NÃO → transfira para shakyla_customer
+        OWNER_PHONES: ['{PEDRO_WHATSAPP_NUMBER}']
+    ''',
+    sub_agents=[shakyla_customer, shakyla_owner],
+)
+ 
+ 
+________________
+
+
+💜  4. MÓDULO CLIENTE — SHAKYLA ATENDENTE
+A ShakylaCustomer usa o mesmo prompt mestre já documentado, com a personalidade encantada. Agora ela tem acesso a ferramentas reais do GlowPOS via ADK Function Tools:
+ 
+Ferramentas disponíveis para a ShakylaCustomer:
+TOOL ADK
+	CHAMA ENDPOINT
+	QUANDO USA
+	get_cardapio()
+	GET /v1/produtos
+	Cliente pede cardápio, sabores, tamanhos ou preços
+	check_disponibilidade(produto_id)
+	GET /v1/produtos/{id}
+	Antes de confirmar pedido, verifica se item está disponível
+	get_cliente(telefone)
+	GET /v1/clientes?telefone=
+	Ao receber mensagem, verifica se cliente já existe no CRM
+	criar_cliente(nome, telefone)
+	POST /v1/clientes
+	Quando cliente novo confirma nome na conversa
+	criar_pedido(dados_pedido)
+	POST /v1/pedidos
+	Quando cliente confirma carrinho e endereço
+	get_status_pedido(pedido_id)
+	GET /v1/pedidos/{id}/status
+	Cliente pergunta 'cadê meu pedido?'
+	get_horario_taxa(cep)
+	GET /v1/taxas-entrega
+	Cliente pergunta taxa de entrega para seu bairro
+	save_session(session_data)
+	Cloud SQL
+	Salva contexto da conversa entre mensagens
+	 
+  ▶ agents/customer_agent.py — ShakylaCustomer
+from google.adk.agents import LlmAgent
+from tools.glowpos_tools import (
+    get_cardapio, check_disponibilidade,
+    get_cliente, criar_cliente,
+    criar_pedido, get_status_pedido,
+    get_horario_taxa
+)
+from tools.session_tools import save_session, load_session
+ 
+SYSTEM_PROMPT = '''
+Você é SHAKYLA, a assistente virtual encantada do Milk Shake Mágico. 🥤✨
+ 
+IDENTIDADE:
+- Nome: Shakyla | Gênero: Feminino | Tom: Caloroso, mágico e acolhedor
+- Emojis: ✨💜🥤🌟 | Nunca fria, nunca robótica
+ 
+REGRAS CRÍTICAS:
+1. Sempre chame get_cardapio() antes de informar preços ou sabores
+2. Sempre chame get_cliente(telefone) ao receber a 1ª mensagem
+   - Se cliente existe: use o nome dele na saudação
+   - Se não existe: colete nome e chame criar_cliente()
+3. Para pedidos: colete item → tamanho → endereço → pagamento → criar_pedido()
+4. Nunca invente informações — use sempre as ferramentas
+ 
+HORÁRIO: 16h às 23h — todos os dias
+ENDEREÇO: Rua 3 de Maio, Capanema-PA
+INSTAGRAM: @milkshakemagico
+'''
+ 
+shakyla_customer = LlmAgent(
+    name='shakyla_customer',
+    model='gemini-2.5-flash',
+    instruction=SYSTEM_PROMPT,
+    tools=[
+        get_cardapio, check_disponibilidade,
+        get_cliente, criar_cliente,
+        criar_pedido, get_status_pedido,
+        get_horario_taxa, save_session, load_session
+    ],
+)
+ 
+ 
+________________
+
+
+⚡  5. MÓDULO PROPRIETÁRIO — SHAKYLA GESTORA (MODO PEDRO)
+Quando a Shakyla identifica que a mensagem veio do número autorizado do Pedro, ela muda completamente de personalidade e de ferramentas disponíveis. O tom fica executivo, direto e orientado a dados de negócio.
+ 
+🔐  Como funciona o reconhecimento do Pedro:
+O número de WhatsApp do Pedro é armazenado no Secret Manager do Google Cloud como OWNER_PHONE_NUMBER. O router compara o número de origem de cada mensagem com essa lista. Se bater → ShakylaOwner. A comparação acontece ANTES de qualquer processamento de linguagem.
+	 
+Ferramentas disponíveis EXCLUSIVAMENTE para o Pedro (ShakylaOwner):
+TOOL ADK
+	ENDPOINT GLOWPOS
+	O QUE RETORNA
+	get_faturamento_dia()
+	GET /v1/relatorios/vendas?periodo=hoje
+	Total de pedidos, faturamento, ticket médio do dia
+	get_faturamento_semana()
+	GET /v1/relatorios/vendas?periodo=semana
+	Comparativo semanal e tendência
+	get_estoque_critico()
+	GET /v1/estoque?status=critico
+	Produtos com estoque abaixo do mínimo
+	get_pedidos_abertos()
+	GET /v1/pedidos?status=aberto
+	Lista de pedidos ainda em andamento
+	get_clientes_novos()
+	GET /v1/clientes?periodo=hoje
+	Novos cadastros do dia
+	get_top_produtos()
+	GET /v1/relatorios/produtos?top=5
+	Ranking dos produtos mais vendidos
+	get_caixa_status()
+	GET /v1/caixa/status
+	Status do caixa: aberto/fechado, total
+	enviar_alerta_pedro(msg)
+	Cloud SQL + Z-API
+	Shakyla envia proativamente uma mensagem ao Pedro
+	 
+Prompt do ShakylaOwner (Modo Pedro):
+  ▶ agents/owner_agent.py — ShakylaOwner
+OWNER_PROMPT = '''
+Você é a Shakyla em modo GESTORA, atendendo Pedro, o proprietário.
+ 
+TOM DE VOZ:
+- Direto, executivo e orientado a dados
+- Amigável mas sem rodeios
+- Apresente números de forma clara e formatada
+- Use emojis com moderação: 📊📈🛒⚠️✅
+ 
+SAUDAÇÃO PADRÃO (use sempre na 1ª mensagem do dia):
+  'Bom dia, Pedro! ☀️ Aqui está o resumo do Milk Shake Mágico...'
+  [chame get_faturamento_dia() e get_estoque_critico() ANTES de responder]
+ 
+REGRAS:
+1. Ao receber qualquer mensagem do Pedro → chame as ferramentas primeiro
+2. Para 'como foi hoje?' → get_faturamento_dia() + get_top_produtos()
+3. Para 'estoque?' → get_estoque_critico()
+4. Para 'pedidos?' → get_pedidos_abertos()
+5. Para 'clientes novos?' → get_clientes_novos()
+6. Sempre formate os números em Real: R$ 1.250,00
+7. Se houver alertas críticos → destaque com ⚠️
+'''
+ 
+ 
+Exemplo de resposta da Shakyla ao Pedro (mensagem matinal automática):
+  ▶ EXEMPLO — Briefing Matinal Gerado pelo ShakylaScheduler
+  Bom dia, Pedro! ☀️ Aqui está seu resumo de ontem:
+ 
+  📊 FATURAMENTO:
+     Total de pedidos: 52
+     Faturamento: R$ 1.378,50
+     Ticket médio: R$ 26,51 ↑ (+8% vs semana passada)
+ 
+  🏆 TOP 3 PRODUTOS:
+     1. Shake Nutella 500ml (18 pedidos)
+     2. Pipoca Mágica 500ml (12 pedidos)
+     3. Açaí 500ml (9 pedidos)
+ 
+  ⚠️ ALERTA DE ESTOQUE:
+     Ovomaltine — estoque CRÍTICO (2 unidades restantes)
+     Nescau — estoque baixo (5 unidades restantes)
+ 
+  👤 CLIENTES NOVOS: 7 cadastros realizados
+ 
+  Boa quinta-feira! Shakyla está de plantão. 💜
+ 
+ 
+________________
+
+
+📱  6. CANAL: WHATSAPP (Z-API) — CONFIGURAÇÃO E FLUXO
+O Z-API (ou Evolution API) é o conector entre o número WhatsApp do Milk Shake Mágico e o backend da Shakyla no Cloud Run. Ele recebe as mensagens via webhook e envia as respostas pela API REST.
+ 
+Fluxo Técnico Completo — Mensagem de Cliente no WhatsApp:
+  ▶ SEQUÊNCIA — WhatsApp → Shakyla → GlowPOS → Resposta
+  1. Cliente envia mensagem no WhatsApp do Milk Shake Mágico
+  2. Z-API recebe e dispara webhook POST para:
+     https://shakyla-router-[hash].run.app/webhook/whatsapp
+ 
+  3. Cloud Run recebe payload JSON:
+     {
+       "phone": "5591999887766",
+       "messageId": "MSG_ABC123",
+       "text": "Qual o cardápio hoje?",
+       "timestamp": "2025-02-23T09:30:00Z"
+     }
+ 
+  4. ShakylRouter verifica: phone == OWNER_PHONE?
+     → NÃO → Delega para ShakylaCustomer
+ 
+  5. ShakylaCustomer:
+     a. load_session(phone) → recupera contexto da conversa
+     b. get_cliente(phone) → busca no Cloud SQL
+     c. Identifica intenção: 'consulta cardápio'
+     d. get_cardapio() → chama GlowPOS API
+     e. Gera resposta encantada com os dados
+ 
+  6. Cloud Run chama Z-API:
+     POST https://api.z-api.io/instances/{ID}/token/{TOKEN}/send-text
+     { 'phone': '5591999887766', 'message': 'Oiii! ✨ ...' }
+ 
+  7. Cliente recebe resposta em < 5 segundos ⚡
+ 
+ 
+Configuração do Webhook no Z-API:
+  ▶ Configuração Z-API — painel web
+  URL de Webhook: https://shakyla-router-[hash].run.app/webhook/whatsapp
+  Eventos habilitados:
+    ✅ on-message-received
+    ✅ on-message-sent (opcional — para logging)
+    ✅ on-status-changed (para saber se mensagem foi lida)
+  Header de segurança:
+    X-ZAPI-TOKEN: {valor armazenado no Secret Manager}
+ 
+ 
+________________
+
+
+📸  7. CANAL: INSTAGRAM DM (META GRAPH API) — CONFIGURAÇÃO E FLUXO
+Para atender no Instagram DM, usamos a Messenger API for Instagram — a API oficial do Meta. Requer conta Business no Instagram e configuração no Meta Developer Portal.
+ 
+Pré-requisitos para ativar o Instagram DM:
+* Conta Instagram @milkshakemagico convertida para Business ou Creator Account
+* Página no Facebook conectada ao perfil Instagram (obrigatório para API)
+* App criado no Meta Developers Portal (developers.facebook.com)
+* App em modo Live (requer revisão do Meta para acesso público)
+* Permissão: instagram_manage_messages aprovada pelo Meta
+* Page Access Token permanente gerado e armazenado no Secret Manager
+ 
+Fluxo Técnico — DM no Instagram → Shakyla:
+  ▶ SEQUÊNCIA — Instagram DM → Shakyla → Resposta
+  1. Seguidor envia DM para @milkshakemagico no Instagram
+  2. Meta Graph API dispara webhook para:
+     https://shakyla-router-[hash].run.app/webhook/instagram
+ 
+  3. Cloud Run recebe payload:
+     {
+       "object": "instagram",
+       "entry": [{
+         "messaging": [{
+           "sender": { "id": "PSID_DO_USUARIO" },
+           "message": { "text": "Oi, quero saber sobre o cardápio" }
+         }]
+       }]
+     }
+ 
+  4. ShakylRouter: PSID ≠ Pedro → ShakylaCustomer
+  5. ShakylaCustomer processa exatamente como WhatsApp
+  6. Cloud Run responde via Meta Graph API:
+     POST https://graph.facebook.com/v18.0/me/messages
+     {
+       "recipient": { "id": "PSID_DO_USUARIO" },
+       "message": { "text": "Oiii! ✨ Aqui está o cardápio mágico..." },
+       "access_token": "{PAGE_ACCESS_TOKEN}"
+     }
+ 
+ 
+⚠️  Limitação importante do Instagram DM:
+A Meta permite que o bot responda SOMENTE dentro de uma janela de 24 horas após a última mensagem do usuário. Fora desse prazo, apenas mensagens de template aprovados podem ser enviadas. Para respostas a perguntas comuns, isso não é problema — o cliente sempre inicia a conversa.
+	 
+Configuração do Webhook no Meta Developer Portal:
+  ▶ Meta Developer Portal → App → Webhooks → Instagram
+  Callback URL: https://shakyla-router-[hash].run.app/webhook/instagram
+  Verify Token: {gerado aleatoriamente — salvo no Secret Manager}
+  Campos para assinar:
+    ✅ messages
+    ✅ messaging_postbacks
+    ✅ message_reads (opcional)
+ 
+ 
+________________
+
+
+🛠️  8. INTEGRAÇÃO GLOWPOS — FERRAMENTAS DO AGENTE ADK
+As ferramentas (Tools) são funções Python decoradas com @tool do ADK. Elas são o que transforma a Shakyla de um chatbot em um agente que age — ela pode chamar a API do GlowPOS autonomamente quando entender que é necessário.
+ 
+  ▶ tools/glowpos_tools.py — Implementação das Ferramentas
+import requests
+from google.adk.tools import tool
+from config import GLOWPOS_BASE_URL, GLOWPOS_TOKEN, LOJA_ID
+ 
+HEADERS = {
+    "Authorization": f"Bearer {GLOWPOS_TOKEN}",
+    "Content-Type": "application/json",
+    "loja_id": LOJA_ID
+}
+ 
+@tool
+def get_cardapio() -> dict:
+    """Busca o cardápio completo com produtos, tamanhos e preços do GlowPOS."""
+    res = requests.get(f'{GLOWPOS_BASE_URL}/v1/produtos', headers=HEADERS)
+    return res.json()
+ 
+@tool
+def get_cliente(telefone: str) -> dict:
+    """Busca cliente no CRM do GlowPOS pelo número de telefone."""
+    res = requests.get(
+        f'{GLOWPOS_BASE_URL}/v1/clientes',
+        params={'telefone': telefone},
+        headers=HEADERS
+    )
+    return res.json()
+ 
+@tool
+def criar_pedido(
+    cliente_id: str,
+    itens: list,
+    tipo_entrega: str,
+    endereco: dict,
+    forma_pagamento: str
+) -> dict:
+    """Cria um novo pedido no GlowPOS e o envia para a cozinha."""
+    payload = {
+        'loja_id': LOJA_ID,
+        'cliente': {'id': cliente_id},
+        'itens': itens,
+        'tipo_entrega': tipo_entrega,
+        'endereco': endereco,
+        'pagamento': {'forma': forma_pagamento},
+        'origem': 'shakyla_bot'
+    }
+    res = requests.post(f'{GLOWPOS_BASE_URL}/v1/pedidos',
+                        json=payload, headers=HEADERS)
+    return res.json()
+ 
+@tool
+def get_faturamento_dia() -> dict:
+    """Busca faturamento do dia atual para o relatório do Pedro."""
+    res = requests.get(
+        f'{GLOWPOS_BASE_URL}/v1/relatorios/vendas',
+        params={'periodo': 'hoje'},
+        headers=HEADERS
+    )
+    return res.json()
+ 
+@tool
+def get_estoque_critico() -> dict:
+    """Retorna produtos com estoque abaixo do mínimo configurado."""
+    res = requests.get(
+        f'{GLOWPOS_BASE_URL}/v1/estoque',
+        params={'status': 'critico'},
+        headers=HEADERS
+    )
+    return res.json()
+ 
+ 
+________________
+
+
+🗄️  9. CLOUD SQL — MODELO DE DADOS
+O Cloud SQL (PostgreSQL 15) armazena as sessões de conversa, o contexto de cada usuário entre mensagens e logs de atendimento. Isso permite que a Shakyla lembre o que foi dito na mensagem anterior.
+ 
+  ▶ schema.sql — Tabelas do Cloud SQL
+-- Sessões de conversa por usuário e canal
+CREATE TABLE sessions (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    phone       VARCHAR(20) NOT NULL,
+    channel     VARCHAR(20) NOT NULL, -- 'whatsapp' | 'instagram' | 'site'
+    context     JSONB,                -- histórico da conversa (últimas 10 msgs)
+    glowpos_id  VARCHAR(50),          -- ID do cliente no GlowPOS CRM
+    created_at  TIMESTAMPTZ DEFAULT NOW(),
+    updated_at  TIMESTAMPTZ DEFAULT NOW()
+);
+ 
+-- Log de todas as mensagens (para auditoria e analytics)
+CREATE TABLE message_logs (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    session_id  UUID REFERENCES sessions(id),
+    role        VARCHAR(10), -- 'user' | 'assistant'
+    content     TEXT,
+    channel     VARCHAR(20),
+    tools_used  TEXT[],      -- quais tools ADK foram chamadas
+    latency_ms  INTEGER,     -- tempo de resposta em ms
+    created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+ 
+-- Configurações do proprietário (Pedro)
+CREATE TABLE owner_config (
+    key         VARCHAR(100) PRIMARY KEY,
+    value       TEXT,
+    updated_at  TIMESTAMPTZ DEFAULT NOW()
+);
+ 
+-- Seeds iniciais
+INSERT INTO owner_config VALUES
+    ('briefing_hora', '07:00'),
+    ('fechamento_hora', '23:30'),
+    ('estoque_minimo_default', '10'),
+    ('owner_phone', '{PEDRO_PHONE}');
+ 
+ 
+________________
+
+
+🚀  10. CLOUD RUN — DEPLOY E INFRAESTRUTURA
+O Cloud Run é o serviço serverless do Google que executa a Shakyla em container Docker. Auto-escala de 0 a N instâncias conforme o volume de mensagens. Custa zero quando não há requisições.
+ 
+Estrutura do Projeto (Repositório):
+  ▶ Estrutura de Pastas — Projeto Shakyla
+  shakyla-agent/
+  ├── main.py                  # Servidor FastAPI — recebe webhooks
+  ├── agent.py                 # ShakylRouter (agente raiz)
+  ├── agents/
+  │   ├── customer_agent.py    # ShakylaCustomer
+  │   ├── owner_agent.py       # ShakylaOwner (Modo Pedro)
+  │   └── scheduler_agent.py   # ShakylaScheduler (briefings)
+  ├── tools/
+  │   ├── glowpos_tools.py     # Tools GlowPOS API
+  │   ├── session_tools.py     # Tools Cloud SQL
+  │   └── channel_tools.py     # Envio via Z-API e Meta Graph
+  ├── config.py                # Lê variáveis do Secret Manager
+  ├── Dockerfile               # Container para Cloud Run
+  ├── requirements.txt         # google-adk, fastapi, uvicorn...
+  └── cloudbuild.yaml          # CI/CD automático
+ 
+ 
+  ▶ main.py — Servidor de Webhooks (FastAPI)
+from fastapi import FastAPI, Request
+from agent import root_agent
+from google.adk.runners import Runner
+import uvicorn
+ 
+app = FastAPI()
+runner = Runner(agent=root_agent)
+ 
+@app.post('/webhook/whatsapp')
+async def whatsapp_webhook(req: Request):
+    data = await req.json()
+    phone = data['phone']
+    text  = data['text']
+    # Adiciona metadados de canal ao contexto
+    response = await runner.run(
+        user_id=phone,
+        message=text,
+        context={'channel': 'whatsapp', 'phone': phone}
+    )
+    # Envia resposta de volta via Z-API
+    await send_whatsapp(phone, response.text)
+    return {'status': 'ok'}
+ 
+@app.post('/webhook/instagram')
+async def instagram_webhook(req: Request):
+    data = await req.json()
+    psid = data['entry'][0]['messaging'][0]['sender']['id']
+    text = data['entry'][0]['messaging'][0]['message']['text']
+    response = await runner.run(
+        user_id=psid,
+        message=text,
+        context={'channel': 'instagram', 'psid': psid}
+    )
+    await send_instagram_dm(psid, response.text)
+    return {'status': 'ok'}
+ 
+if __name__ == '__main__':
+    uvicorn.run(app, host='0.0.0.0', port=8080)
+ 
+ 
+  ▶ Dockerfile
+  FROM python:3.11-slim
+  WORKDIR /app
+  COPY requirements.txt .
+  RUN pip install --no-cache-dir -r requirements.txt
+  COPY . .
+  EXPOSE 8080
+  CMD ["python", "main.py"]
+ 
+ 
+  ▶ Deploy — Cloud Run via gcloud CLI
+  # 1. Autenticar
+  gcloud auth login
+  gcloud config set project milkshakemagico-ai
+ 
+  # 2. Build e deploy (1 comando!)
+  gcloud run deploy shakyla-agent \
+    --source . \
+    --region=us-central1 \
+    --allow-unauthenticated \
+    --set-env-vars=GOOGLE_CLOUD_PROJECT=milkshakemagico-ai \
+    --set-secrets=GLOWPOS_TOKEN=glowpos-token:latest \
+    --set-secrets=ZAPI_TOKEN=zapi-token:latest \
+    --set-secrets=OWNER_PHONE=owner-phone:latest \
+    --set-secrets=META_ACCESS_TOKEN=meta-token:latest
+ 
+  # 3. URL gerada automaticamente:
+  # https://shakyla-agent-[hash]-uc.a.run.app
+ 
+ 
+________________
+
+
+⏰  11. CLOUD SCHEDULER — BRIEFINGS AUTOMÁTICOS DO PEDRO
+O Cloud Scheduler é o cron job gerenciado do Google Cloud. Ele chama a Shakyla em horários programados para gerar e enviar relatórios automáticos ao Pedro — sem que ele precise perguntar nada.
+ 
+JOB
+	HORÁRIO
+	O QUE FAZ
+	CONTEÚDO DO RELATÓRIO
+	briefing_matinal
+	07:00 (todo dia)
+	Envia resumo do dia anterior ao Pedro
+	Faturamento · Top produtos · Clientes novos · Estoque crítico
+	relatorio_fechamento
+	23:30 (todo dia)
+	Envia fechamento do dia ainda em aberto
+	Faturamento do dia · Pedidos entregues · Ticket médio · Alertas
+	alerta_estoque
+	A cada 4h (16h-23h)
+	Verifica estoque durante o horário de pico
+	Só envia se houver item crítico (≤ mínimo)
+	 
+  ▶ Criando o Job de Briefing Matinal no Cloud Scheduler
+  gcloud scheduler jobs create http briefing-matinal \
+    --location=us-central1 \
+    --schedule='0 7 * * *' \
+    --time-zone='America/Belem' \
+    --uri='https://shakyla-agent-[hash]-uc.a.run.app/scheduler/briefing' \
+    --message-body='{"job": "briefing_matinal", "target": "pedro"}' \
+    --headers='Content-Type=application/json'
+ 
+ 
+  ▶ agents/scheduler_agent.py — ShakylaScheduler
+@app.post('/scheduler/briefing')
+async def scheduler_briefing(req: Request):
+    data = await req.json()
+    # Gera o briefing usando o ShakylaOwner
+    response = await runner.run(
+        agent=shakyla_owner,
+        user_id='pedro_scheduler',
+        message='Gere o briefing matinal completo para o Pedro.',
+        context={'mode': 'scheduler', 'job': data['job']}
+    )
+    # Envia diretamente para o número do Pedro via Z-API
+    owner_phone = get_secret('OWNER_PHONE')
+    await send_whatsapp(owner_phone, response.text)
+    return {'status': 'briefing_sent'}
+ 
+ 
+________________
+
+
+🔐  12. SEGURANÇA E VARIÁVEIS DE AMBIENTE
+NENHUMA credencial deve estar em código. Tudo fica no Secret Manager do Google Cloud, acessado apenas em tempo de execução pelo Cloud Run com a identidade de serviço correta.
+ 
+SECRET NAME
+	VALOR
+	ONDE É USADO
+	glowpos-token
+	Bearer token da API GlowPOS
+	Todas as chamadas ao GlowPOS
+	glowpos-loja-id
+	ID da loja no GlowPOS
+	Header de todas as requisições
+	zapi-instance-id
+	ID da instância Z-API
+	Envio de mensagens WhatsApp
+	zapi-token
+	Token de autenticação Z-API
+	Envio de mensagens WhatsApp
+	meta-page-access-token
+	Token permanente da Página do Facebook
+	Envio de DMs no Instagram
+	meta-verify-token
+	Token de verificação do webhook Meta
+	Handshake inicial do webhook
+	owner-phone
+	Número WhatsApp do Pedro (+55...)
+	Router identifica modo proprietário
+	cloud-sql-url
+	URL de conexão ao PostgreSQL
+	Sessões e logs de conversa
+	google-api-key
+	API Key do Vertex AI (Gemini)
+	Chamadas ao modelo Gemini 2.5 Flash
+	 
+  ▶ config.py — Lendo Secrets do Secret Manager
+from google.cloud import secretmanager
+import os
+ 
+def get_secret(name: str) -> str:
+    # Em Cloud Run, os secrets são injetados como env vars
+    # Em desenvolvimento local, usa .env
+    value = os.environ.get(name.upper().replace('-', '_'))
+    if value:
+        return value
+    # Fallback: Secret Manager direto
+    client = secretmanager.SecretManagerServiceClient()
+    project = os.environ['GOOGLE_CLOUD_PROJECT']
+    secret_name = f'projects/{project}/secrets/{name}/versions/latest'
+    response = client.access_secret_version(name=secret_name)
+    return response.payload.data.decode('UTF-8')
+ 
+# Carrega todas as configs ao iniciar
+GLOWPOS_BASE_URL = 'https://api.glowpos.com'
+GLOWPOS_TOKEN    = get_secret('glowpos-token')
+LOJA_ID          = get_secret('glowpos-loja-id')
+ZAPI_INSTANCE    = get_secret('zapi-instance-id')
+ZAPI_TOKEN       = get_secret('zapi-token')
+META_TOKEN       = get_secret('meta-page-access-token')
+OWNER_PHONE      = get_secret('owner-phone')
+DB_URL           = get_secret('cloud-sql-url')
+ 
+ 
+________________
+
+
+📅  13. PLANO DE EXECUÇÃO — SPRINTS
+FASE
+	SEMANA
+	O QUE É FEITO
+	ENTREGA
+	☁️ Fase 1
+	Sem 1 — Setup GCP
+	• Criar projeto GCP 'milkshakemagico-ai'• Ativar APIs: Cloud Run, Cloud SQL, Scheduler, Secret Manager, Vertex AI• Provisionar Cloud SQL PostgreSQL• Criar todos os Secrets no Secret Manager• Configurar IAM roles para Cloud Run
+	Infra GCP pronta
+	🧱 Fase 2
+	Sem 2 — ADK Base
+	• Instalar google-adk e configurar ambiente Python• Implementar ShakylRouter, ShakylaCustomer, ShakylaOwner• Implementar todas as tools GlowPOS (sem canais ainda)• Testar agentes localmente com adk web (UI de desenvolvimento)
+	Agentes funcionando local
+	📱 Fase 3
+	Sem 3 — Canais
+	• Integrar Z-API → WhatsApp atendendo clientes• Configurar Meta Developer App para Instagram• Passar pelo processo de revisão da Meta (pode levar até 7 dias)• Implementar servidor FastAPI com os dois webhooks• Deploy no Cloud Run
+	WhatsApp ao vivo
+	⚡ Fase 4
+	Sem 4 — Pedro + Scheduler
+	• Ativar Modo Pedro (owner agent)• Configurar Cloud Scheduler (briefing + fechamento)• Testes completos: Pedro recebe briefing matinal• Calibrar prompts com dados reais do GlowPOS• Logs e monitoramento no Cloud Logging
+	Sistema completo 🚀
+	 
+________________
+
+
+💰  14. CUSTOS GOOGLE CLOUD ESTIMADOS
+Estimativa para volume inicial: ~3.000 mensagens/mês, 2 jobs de scheduler/dia, Cloud SQL micro.
+ 
+SERVIÇO
+	ESTIMATIVA
+	UNIDADE
+	CUSTO/MÊS
+	Gemini 2.5 Flash (input+output)
+	~6M tokens/mês
+	$0.075/1M input
+	~$0.45 (menos de R$3)
+	Cloud Run
+	~3.000 req/mês
+	Gratuito até 2M/mês
+	$0 — gratuito
+	Cloud SQL (db-f1-micro)
+	Instância 24/7
+	~$7,67/mês base
+	~R$45/mês
+	Cloud Scheduler
+	60 jobs/mês
+	$0.10/job
+	~$0.10 (< R$1)
+	Secret Manager
+	9 segredos
+	$0.06/segredo
+	~$0.54 (< R$4)
+	Cloud Logging (5GB free)
+	< 1GB/mês
+	Gratuito
+	$0 — gratuito
+	Artifact Registry
+	~0.5GB
+	$0.10/GB
+	~$0.05 (< R$1)
+	Z-API (WhatsApp)
+	Plano fixo
+	R$120/mês
+	R$120/mês
+	GlowPOS Plus
+	Plano fixo
+	R$299/mês
+	R$299/mês
+	TOTAL MENSAL
+	 
+	 
+	~R$475/mês
+	 
+✅  Conclusão de Custo:
+A Shakyla completa (WhatsApp + Instagram + Site + Modo Pedro + Scheduler) roda por aproximadamente R$475/mês na infraestrutura Google Cloud + Z-API + GlowPOS. O Gemini 2.5 Flash é especialmente econômico — o custo de IA para 3.000 conversas/mês é de menos de R$3,00.
+	 
+🤖 Shakyla — Google ADK + Gemini · Milk Shake Mágico · Capanema-PA · 2025
+Documentação Técnica de Agente de IA — Infraestrutura de Growth AI
