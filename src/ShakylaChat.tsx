@@ -29,7 +29,7 @@ export default function ShakylaChat() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Hook do carrinho
-  const { cart, addToCart } = useCart();
+  const { cart, addToCart, clearCart } = useCart();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -68,8 +68,13 @@ export default function ShakylaChat() {
     console.log(`[ShakylaChat] Produto adicionado: ${product.nome} ${sizeName || ''}`);
   };
 
-  // Handler para quick actions (botões de categoria)
+  // Handler para quick actions (botões de categoria, etc) ou intents ocultos
   const handleQuickAction = (intent: string) => {
+    // Especial: se for confirmação secreta de pagamento concluído
+    if (intent === "Pagamento finalizado com sucesso!") {
+      clearCart();
+    }
+
     setInput(intent);
     // Dispara envio automaticamente após um pequeno delay
     setTimeout(() => {
@@ -92,8 +97,9 @@ export default function ShakylaChat() {
     setIsLoading(true);
 
     try {
-      // Serializa carrinho para enviar ao servidor
-      const cartData = JSON.stringify(cart);
+      // Serializa carrinho para enviar ao servidor (vazio se acabou de pagar por via das duvidas)
+      const isPaymentSuccess = userMessage === "Pagamento finalizado com sucesso!";
+      const cartData = isPaymentSuccess ? "[]" : JSON.stringify(cart);
 
       // Converte para formato simples para o server action
       const simpleMessages = newMessages.map(m => ({
@@ -111,7 +117,7 @@ export default function ShakylaChat() {
 
       setMessages(prev => [...prev, aiMessage]);
 
-      // Processa add_to_cart_confirmation automaticamente
+      // Processa actions automaticamente
       if (response.actions) {
         for (const action of response.actions) {
           if (action.type === 'add_to_cart_confirmation') {
@@ -119,6 +125,12 @@ export default function ShakylaChat() {
             await handleAddToCart(data.productId, data.sizeId);
           }
         }
+      }
+
+      // Se a resposta da IA agradecer o pagamento e tiver contido sucesso (hack rapido via texto da modelo)
+      if (response.text.toLowerCase().includes("preparando") && response.text.toLowerCase().includes("pagamento")) {
+        // Opcionalmente podemos limpar aqui tb, mas já limpamos no `handleQuickAction`
+        // clearCart();
       }
 
     } catch (error) {
@@ -206,7 +218,7 @@ export default function ShakylaChat() {
                         actions={msg.actions}
                         onAddToCart={handleAddToCart}
                         onViewCart={() => {/* FloatingCart já está visível */ }}
-                        onQuickAction={handleQuickAction}
+                        onQuickAction={(intent) => handleQuickAction(intent)}
                       />
                     )}
                   </div>

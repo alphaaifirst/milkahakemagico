@@ -135,6 +135,40 @@ Retorna dados para renderizar um CartSummary visual no chat.`,
       properties: {},
       required: []
     }
+  },
+  {
+    name: "checkout_order",
+    description: `Finaliza o pedido do cliente e exibe opções de pagamento.
+Use APENAS quando o cliente confirmar que DE FATO finalizou de escolher tudo e quer pagar.
+
+Sinais de confirmação:
+- "Pode fechar"
+- "Finalizar pedido"
+- "Vou pagar"
+- "É só isso"
+- "Como eu pago?"
+
+Exemplos:
+- Cliente: "Vou querer só isso, pode fechar" -> checkout_order({payment_method: "carrinho_site", delivery_type: "...", customer_info: "..."})
+- Cliente: "Como eu faço pra pagar no PIX?" -> checkout_order({payment_method: "pix", delivery_type: "...", customer_info: "..."})`,
+    parameters: {
+      type: SchemaType.OBJECT,
+      properties: {
+        payment_method: {
+          type: SchemaType.STRING,
+          description: "O método de pagamento desejado pelo cliente. Opções: 'pix', 'cartao_credito', 'carrinho_site'."
+        },
+        delivery_type: {
+          type: SchemaType.STRING,
+          description: "O tipo de entrega. Opções: 'entrega' ou 'retirada'. Obrigatório coletar antes do checkout."
+        },
+        customer_info: {
+          type: SchemaType.STRING,
+          description: "Se for retirada, deve conter APENAS O NOME do cliente. Se for entrega, deve conter no mínimo: NOME, TELEFONE e ENDEREÇO DE ENTREGA COMPLETO."
+        }
+      },
+      required: ["payment_method", "delivery_type", "customer_info"]
+    }
   }
 ];
 

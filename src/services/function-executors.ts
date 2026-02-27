@@ -13,7 +13,8 @@ import type {
   ProductActionData,
   ProductListActionData,
   CartSummaryActionData,
-  QuickActionsData
+  QuickActionsData,
+  PaymentOptionsData
 } from "@/src/types/chat.types";
 
 /**
@@ -62,6 +63,9 @@ export async function executeFunctionCall(
 
       case "get_cart_summary":
         return executeGetCartSummary(currentCart);
+
+      case "checkout_order":
+        return executeCheckoutOrder(args, currentCart);
 
       default:
         return {
@@ -316,4 +320,51 @@ export function formatPrice(value: number): string {
     style: 'currency',
     currency: 'BRL'
   }).format(value);
+}
+
+/**
+ * Executa requisição de checkout / pagamento final
+ */
+function executeCheckoutOrder(args: FunctionArgs, currentCart: CartItem[]): ExecutionResult {
+  console.log(`[CheckoutOrder] Solicitado pagamento via ${args.payment_method}. Itens no carrinho: ${currentCart.length}`);
+
+  if (currentCart.length === 0) {
+    return {
+      success: false,
+      error: "O carrinho está vazio. Não é possível finalizar o pedido."
+    };
+  }
+
+  const paymentMethod = (args.payment_method as string) || 'carrinho_site';
+  const deliveryType = (args.delivery_type as 'entrega' | 'retirada') || 'retirada';
+  const customerInfo = (args.customer_info as string) || '';
+  const total = currentCart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+  // Mocado: criar dados de pagamento baseados na escolha do cliente
+  let cartao_url, pix_code;
+  if (paymentMethod === "pix") {
+    pix_code = "00020126480014br.gov.bcb.pix0114+55919999999990208MocKPiX5204000053039865405";
+    // adicionar zero-padding do valor aleatório pra parecer real (ou colocar valor)
+    pix_code += total.toFixed(2) + "5802BR5908Milks5911Magico6008Capanema62070503***6304E2D8";
+  } else if (paymentMethod === "cartao_credito") {
+    cartao_url = "https://sandbox.pagseguro.uol.com.br/checkout/mock_pagamento=" + Math.random().toString(36).substring(7);
+  }
+
+  const paymentData: PaymentOptionsData = {
+    orderTotal: total,
+    paymentMethod: paymentMethod as 'pix' | 'cartao_credito' | 'carrinho_site',
+    deliveryType,
+    customerInfo,
+    pixCode: pix_code,
+    checkoutLink: paymentMethod === 'cartao_credito' ? cartao_url : "https://delivery.yooga.app/milk-shake-magico/tabs/home"
+  };
+
+  return {
+    success: true,
+    data: paymentData,
+    actions: [{
+      type: "show_payment_options",
+      data: paymentData
+    }]
+  };
 }

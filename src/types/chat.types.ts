@@ -24,6 +24,7 @@ export type ActionType =
   | "show_cart_summary"      // Resumo visual do carrinho
   | "show_quick_actions"     // Botões de ação rápida
   | "show_size_selector"     // Seletor de tamanho (standalone)
+  | "show_payment_options"   // Opções de pagamento para finalizar no chat
   | "add_to_cart_confirmation"; // Confirmação de adição ao carrinho
 
 /**
@@ -102,6 +103,18 @@ export interface AddToCartConfirmationData {
 }
 
 /**
+ * Dados para exibir opções de pagamento no chat
+ */
+export interface PaymentOptionsData {
+  orderTotal: number;
+  paymentMethod: 'pix' | 'cartao_credito' | 'carrinho_site';
+  deliveryType?: 'entrega' | 'retirada';
+  customerInfo?: string;
+  checkoutLink?: string; // Link para finalizar compras pelo site ou pagseguro mockado
+  pixCode?: string;      // PIX Copia e Cola mockado
+}
+
+/**
  * Union type para todos os tipos de dados de ação
  */
 export type ActionData =
@@ -110,6 +123,7 @@ export type ActionData =
   | CartSummaryActionData
   | QuickActionsData
   | SizeSelectorData
+  | PaymentOptionsData
   | AddToCartConfirmationData;
 
 /**
@@ -175,4 +189,11 @@ export function isCartSummaryAction(action: MessageAction): action is MessageAct
  */
 export function isQuickActionsAction(action: MessageAction): action is MessageAction & { data: QuickActionsData } {
   return action.type === "show_quick_actions";
+}
+
+/**
+ * Type guard para verificar se uma action é PaymentOptionsData
+ */
+export function isPaymentOptionsAction(action: MessageAction): action is MessageAction & { data: PaymentOptionsData } {
+  return action.type === "show_payment_options";
 }

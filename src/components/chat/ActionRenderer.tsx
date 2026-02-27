@@ -5,12 +5,14 @@ import {
   ProductActionData,
   ProductListActionData,
   CartSummaryActionData,
-  QuickActionsData
+  QuickActionsData,
+  PaymentOptionsData
 } from '@/src/types/chat.types';
 import ProductCard from './actions/ProductCard';
 import ProductList from './actions/ProductList';
 import CartSummary from './actions/CartSummary';
 import QuickActions from './actions/QuickActions';
+import PaymentOptions from './actions/PaymentOptions';
 
 interface ActionRendererProps {
   actions: MessageAction[];
@@ -72,6 +74,15 @@ export default function ActionRenderer({
                 <QuickActions
                   key={`${action.type}-${index}`}
                   data={action.data as QuickActionsData}
+                  onActionClick={onQuickAction}
+                />
+              );
+
+            case 'show_payment_options':
+              return (
+                <PaymentOptions
+                  key={`${action.type}-${index}`}
+                  data={action.data as PaymentOptionsData}
                   onActionClick={onQuickAction}
                 />
               );
